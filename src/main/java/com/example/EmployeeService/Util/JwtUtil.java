@@ -9,23 +9,23 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.Date;
 
 @Component
 public class JwtUtil {
-        private final Key key = Keys.hmacShaKeyFor("thisIsASecretKeyForJwtTokenGeneration1234!@#".getBytes());
+        private final SecretKey key = Keys.hmacShaKeyFor("thisIsASecretKeyForJwtTokenGeneration1234!@#".getBytes());
         private final long expiration = 60 * 60 *100;
 
-        public String generateToken(UserDetails userDetails){
+        public String generateToken(String username){
             Date now = new Date();
             Date expiry = new Date(now.getTime() + expiration);
             return Jwts.builder()
                     .signWith(key,SignatureAlgorithm.HS256)
-                    .claim("roles",userDetails.getAuthorities())
-                    .setSubject(userDetails.getUsername())
-                    .setIssuedAt(now)
-                    .setExpiration(expiry)
+                    .setSubject(username)
+                    .setIssuedAt(new Date())
+                    .setExpiration(new Date(System.currentTimeMillis() + expiration))
                     .compact();
         }
 

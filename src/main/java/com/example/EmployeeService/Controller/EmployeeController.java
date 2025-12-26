@@ -5,6 +5,7 @@ import com.example.EmployeeService.Service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class EmployeeController {
     @Autowired
     private EmployeeService employeeService;
 
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     @GetMapping("/list")
     public ResponseEntity<Object> getAllEmployees(){
         List<Employee> empList = employeeService.getAllEmployees();
@@ -26,6 +28,7 @@ public class EmployeeController {
         return ResponseEntity.ok(empList);
     }
 
+    @PreAuthorize("hasAnyRole('USER',ADMIN'")
     @GetMapping("/list/{id}")
     public ResponseEntity<Employee> getEmployeeById(@PathVariable int id){
         Optional<Employee> emp = employeeService.getEmployeeById(id);
@@ -36,7 +39,7 @@ public class EmployeeController {
         return ResponseEntity.ok(emp.orElse(null));
 
     }
-
+    @PreAuthorize("hasAuthority('EMPLOYEE_CREATE')")
     @PostMapping("/create")
     public ResponseEntity<Employee> createEmployee(@RequestBody Employee employee){
 
@@ -47,7 +50,7 @@ public class EmployeeController {
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(emp);
     }
-
+    @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE')")
     @PutMapping("/update/{id}")
     public ResponseEntity<Employee> updateEmployee(@PathVariable int id,
                                                    @RequestBody Employee employee){
@@ -56,7 +59,7 @@ public class EmployeeController {
         return ResponseEntity.status(HttpStatus.OK).body(updated);
 
     }
-
+    @PreAuthorize("hasAuthority('EMPLOYEE_DELETE')")
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Object> deleteEmployee(@PathVariable int id){
         employeeService.deleteEmployee(id);

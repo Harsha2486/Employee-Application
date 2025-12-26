@@ -22,14 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     @Autowired
     private final AuthenticationManager authenticationManager;
-    @Autowired
-    private final UserDetailsService userDetailsService;
+
     @Autowired
     private final JwtUtil jwtUtil;
 
-    public AuthController(AuthenticationManager authenticationManager, UserDetailsService userDetailsService, JwtUtil jwtUtil) {
+    public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
         this.authenticationManager = authenticationManager;
-        this.userDetailsService = userDetailsService;
         this.jwtUtil = jwtUtil;
     }
 
@@ -39,13 +37,11 @@ public class AuthController {
             UsernamePasswordAuthenticationToken authInputToken = new UsernamePasswordAuthenticationToken(authRequest.getUsername(),
                     authRequest.getPassword());
             authenticationManager.authenticate(authInputToken);
+            String token = jwtUtil.generateToken(authRequest.getUsername());
+            return ResponseEntity.ok(token);
 
         } catch (BadCredentialsException e) {
             return ResponseEntity.status(401).body("Invalid Credentials");
         }
-        final UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
-        final String jwt = jwtUtil.generateToken(userDetails);
-
-        return ResponseEntity.ok(new AuthResponse(jwt));
     }
 }
